@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Converter AF - HEIC to JPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff5722;
+            --accent: #2196f3;
+            --bg: #050505;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Moving Stars Background */
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: move-star linear infinite;
+        }
+
+        @keyframes move-star {
+            from { transform: translateY(0); }
+            to { transform: translateY(-100vh); }
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        .loader-logo {
+            width: 120px;
+            filter: drop-shadow(0 0 15px var(--primary));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            position: absolute;
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.4s;
+        }
+
+        /* Transformative Hover Effects */
+        .transform-card {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .transform-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(255, 87, 34, 0.2);
+        }
+
+        /* UI Animations */
+        .fade-in {
+            animation: fadeIn 1s forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Dropzone Pulse */
+        #drop-zone.active {
+            background: rgba(255, 87, 34, 0.1);
+            border: 2px dashed var(--primary);
+            animation: pulse-border 1.5s infinite;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: var(--primary); }
+            50% { border-color: white; }
+            100% { border-color: var(--primary); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <img src="https://i.ibb.co.com/4RwDKSd1/A-removebg-preview.png" alt="Converter AF Logo" class="loader-logo">
+        <h2 class="mt-6 text-xl tracking-widest uppercase font-light">Initializing AF</h2>
+        <div class="loader-bar">
+            <div id="loader-progress" class="loader-progress"></div>
+        </div>
+    </div>
+
+    <!-- Animated Stars -->
+    <div class="stars-container" id="stars"></div>
+
+    <!-- Main Content -->
+    <main class="min-h-screen flex flex-col items-center px-4 py-12">
+        
+        <!-- Navigation/Logo -->
+        <nav class="w-full max-w-6xl flex justify-between items-center mb-20 fade-in" style="animation-delay: 0.2s">
+            <div class="flex items-center gap-3">
+                <img src="https://i.ibb.co.com/4RwDKSd1/A-removebg-preview.png" alt="Converter AF" class="w-10 h-10">
+                <span class="text-2xl font-bold tracking-tighter">CONVERTER <span class="text-[#ff5722]">AF</span></span>
+            </div>
+            <!-- Navigation links removed -->
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="text-center mb-16 fade-in" style="animation-delay: 0.4s">
+            <h1 class="text-5xl md:text-8xl font-bold mb-6 tracking-tighter leading-none">
+                TRANSFORM <br> <span class="gradient-text">WITHOUT LIMITS</span>
+            </h1>
+            <p class="text-lg md:text-xl opacity-50 max-w-2xl mx-auto font-light">
+                The ultimate HEIC to JPG engine. Powered by pure performance, 
+                wrapped in a glass-fronted celestial interface.
+            </p>
+        </section>
+
+        <!-- Converter App -->
+        <div class="w-full max-w-3xl glass-panel p-8 md:p-12 rounded-3xl transform-card fade-in" style="animation-delay: 0.6s">
+            
+            <!-- Upload Area -->
+            <div id="drop-zone" class="relative border-2 border-dashed border-white/10 rounded-2xl p-12 text-center transition-all cursor-pointer group">
+                <input type="file" id="file-input" accept=".heic" class="hidden" multiple>
+                <div class="mb-6 inline-flex p-4 rounded-full bg-white/5 group-hover:bg-[#ff5722]/20 transition-colors">
+                    <svg class="w-8 h-8 text-[#ff5722]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-medium mb-2">Drop your HEIC files</h3>
+                <p class="text-sm opacity-40">or click to browse from device</p>
+            </div>
+
+            <!-- Status & Results -->
+            <div id="status-container" class="mt-8 hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="status-text" class="text-sm font-medium uppercase tracking-wider text-[#ff5722]">Processing...</span>
+                    <span id="percentage-text" class="text-sm opacity-50">0%</span>
+                </div>
+                <div class="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                    <div id="conversion-progress" class="h-full bg-[#ff5722] w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Result Grid -->
+            <div id="result-grid" class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-24 text-center opacity-30 text-xs tracking-widest uppercase fade-in" style="animation-delay: 0.8s">
+            &copy; 2026 CONVERTER AF &bull; SECURE LOCAL PROCESSING
+        </footer>
+    </main>
+
+    <script>
+        // Star Background Generation
+        function createStars() {
+            const container = document.getElementById('stars');
+            const count = 150;
+            for (let i = 0; i < count; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 2 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.animationDuration = `${Math.random() * 50 + 50}s`;
+                star.style.animationDelay = `${Math.random() * -100}s`;
+                container.appendChild(star);
+            }
+        }
+
+        // Loading Screen Logic
+        window.addEventListener('load', () => {
+            const progress = document.getElementById('loader-progress');
+            const screen = document.getElementById('loading-screen');
+            
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        screen.style.opacity = '0';
+                        screen.style.visibility = 'hidden';
+                    }, 500);
+                } else {
+                    width += Math.random() * 15;
+                    progress.style.width = `${Math.min(width, 100)}%`;
+                }
+            }, 100);
+        });
+
+        // Converter Logic
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const statusContainer = document.getElementById('status-container');
+        const conversionProgress = document.getElementById('conversion-progress');
+        const statusText = document.getElementById('status-text');
+        const percentageText = document.getElementById('percentage-text');
+        const resultGrid = document.getElementById('result-grid');
+
+        createStars();
+
+        // Event Listeners
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('active');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('active');
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        async function handleFiles(files) {
+            const heicFiles = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.heic'));
+            if (heicFiles.length === 0) return;
+
+            statusContainer.classList.remove('hidden');
+            resultGrid.innerHTML = '';
+            
+            for (let i = 0; i < heicFiles.length; i++) {
+                const file = heicFiles[i];
+                const progress = ((i / heicFiles.length) * 100).toFixed(0);
+                
+                updateUIProgress(progress, `Processing: ${file.name}`);
+                
+                try {
+                    const blob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.8 });
+                    const url = URL.createObjectURL(blob);
+                    addResultItem(file.name.replace('.heic', '.jpg'), url);
+                } catch (err) {
+                    console.error("Conversion failed", err);
+                }
+            }
+            
+            updateUIProgress(100, "All Transformed AF");
+        }
+
+        function updateUIProgress(value, text) {
+            conversionProgress.style.width = `${value}%`;
+            percentageText.textContent = `${value}%`;
+            statusText.textContent = text;
+        }
+
+        function addResultItem(name, url) {
+            const div = document.createElement('div');
+            div.className = 'glass-panel p-4 rounded-xl flex items-center justify-between fade-in';
+            div.innerHTML = `
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div class="w-10 h-10 rounded bg-[#ff5722]/20 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5 text-[#ff5722]" fill="currentColor" viewBox="0 0 20 20"><path d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"/></svg>
+                    </div>
+                    <span class="text-sm font-medium truncate">${name}</span>
+                </div>
+                <a href="${url}" download="${name}" class="p-2 hover:bg-white/10 rounded-full transition-colors text-[#ff5722]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                </a>
+            `;
+            resultGrid.appendChild(div);
+        }
+    </script>
+</body>
+</html>
